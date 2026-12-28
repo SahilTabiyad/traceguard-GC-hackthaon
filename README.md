@@ -9,8 +9,9 @@
   - **Fraud Command Center (SOC & BigQuery Analytics):** https://traceguard-229510199911.asia-south1.run.app/
   - **Live Scenario Simulator (5 Fraud Attacks + 2 Legitimate Tests):** https://traceguard-229510199911.asia-south1.run.app/attacker
   - **Customer Banking App (iPhone Pro Max UI):** https://traceguard-229510199911.asia-south1.run.app/mobile
+- **YouTube Demo Video:** https://youtu.be/EJmZjhEuXW8
 - **8-Slide Judging Panel Presentation Deck (PDF):** [submission/traceguard_panel_deck.pdf](submission/traceguard_panel_deck.pdf)
-- **Narrated Live Demo Video (MP4):** [submission/traceguard_kaggle_demo.mp4](submission/traceguard_kaggle_demo.mp4)
+- **Narrated Live Demo Video (MP4 Download):** [submission/traceguard_kaggle_demo.mp4](submission/traceguard_kaggle_demo.mp4)
 
 > **Note:** Built with `gemini-4-neon` (`ThinkingConfig(thinking_level="LOW")`), FastAPI, Google Cloud Run (`asia-south1`), and Google Cloud BigQuery (`traceguard_analytics.fraud_cases`, provisioned via Google Cloud Data Agent Kit).
 
@@ -62,6 +63,30 @@ flowchart LR
 - **Frontend:** Responsive single-file HTML/CSS/JS workspace with 3 connected live surfaces (`/`, `/attacker`, `/mobile` iPhone Pro Max `430×932` viewport)
 - **Cloud & Data Warehouse:** Google Cloud Run (`asia-south1`), Google Artifact Registry, **Google Cloud BigQuery** (`gemini-sprints26hyd-1326.traceguard_analytics.fraud_cases`, provisioned via **Google Cloud Data Agent Kit**)
 - **Testing:** `pytest` + `httpx` (12 automated unit tests + 7 live Cloud Run end-to-end scenario tests)
+
+---
+
+## Developer Tools, Plugins & Agent Skills
+
+### 1. Gemini 4 Neon Runtime Function Tools (`app/tools.py`)
+These 6 read-only banking tools are declared to `gemini-4-neon` (`thinking_level="LOW"`) and executed in parallel waves via `asyncio.gather`:
+
+| Tool Name | Arguments | Purpose |
+|---|---|---|
+| `get_profile` | `customer_id` | Retrieves customer profile, home country, known trusted devices, baseline spend, and registered travel flag |
+| `get_logins` | `customer_id`, `limit` | Fetches recent sign-in timestamps, device IDs, countries, IP addresses, and auth methods (e.g., `sms_otp`) |
+| `get_transactions` | `customer_id`, `limit` | Fetches recent transactions with amounts, channels, categories, payee IDs, and settlement statuses |
+| `get_security_events` | `customer_id`, `limit` | Fetches critical security telemetry (`password_reset`, `mfa_reset`, `sim_change`, `remote_access_detected`) |
+| `get_payee_info` | `customer_id`, `payee_id` | Checks recipient account metadata, country, and creation age (e.g., newly created offshore account vs. 90-day utility) |
+| `find_linked_accounts` | `payee_id` | Cross-references all customer accounts that transacted with a shared beneficiary to uncover money mule rings |
+
+### 2. Antigravity Plugins, MCP Servers & Skills Used
+| Plugin / Skill | Category | How It Was Used in TraceGuard |
+|---|---|---|
+| **Google Cloud Data Agent Kit (`dak`)** | MCP Server (`dak-bigquery`, `dak-data-agent-kit`) | Resolved active GCP connection (`get_active_gcp_connection`) and provisioned & seeded `gemini-sprints26hyd-1326.traceguard_analytics.fraud_cases` directly via BigQuery MCP (`execute_sql`) |
+| **Google Cloud Developer (`gcloud` skill)** | CLI Guardrails Skill | Validated leaf-level `gcloud run deploy` syntax and deployed Docker containers to Cloud Run (`asia-south1`) with `--no-invoker-iam-check` |
+| **invideo (`invideo` plugin)** | MCP Video Studio | Created the invideo project, uploaded the live walkthrough MP4, added 23 synced captions (`V3`) + ambient music bed (`A2`), and exported 1080p video |
+| **Verification & Media Toolchain** | Dev & QA Tools | `pytest` + `httpx` (12 unit tests + 7/7 live Cloud Run E2E tests), Docker + Artifact Registry, Playwright Chromium + `edge-tts` + `imageio-ffmpeg` |
 
 ---
 
