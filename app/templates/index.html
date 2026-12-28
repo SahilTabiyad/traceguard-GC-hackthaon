@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceGuard · AI Fraud Investigation Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #059669;
+      --success-hover: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, .06);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, .12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .brand-title { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.02em; }
+
+    /* Top Navigation Bar */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, .2);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid; place-items: center;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, .45);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; color: #fff; }
+    .brand-badge {
+      font-size: 11px; font-weight: 600; color: #93c5fd;
+      background: rgba(59, 130, 246, .18); border: 1px solid rgba(147, 197, 253, .28);
+      padding: 3px 9px; border-radius: 999px;
+    }
+
+    nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    nav a {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all .15s ease;
+    }
+    nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
+    nav a.active { color: #fff; background: #2563eb; box-shadow: 0 2px 8px rgba(37, 99, 235, .4); }
+    .btn-reset {
+      background: rgba(239, 68, 68, .14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, .35);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .btn-reset:hover { background: rgba(239, 68, 68, .25); color: #fff; }
+
+    /* Sub-header context bar */
+    .subbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .subbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      display: inline-block; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+      margin-right: 4px;
+    }
+    .subbar a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .subbar a:hover { text-decoration: underline; }
+
+    /* Main Container */
+    main { max-width: 1320px; margin: 22px auto 48px; padding: 0 22px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .soc-layout { display: grid; grid-template-columns: 400px 1fr; gap: 18px; align-items: start; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .attacker-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1050px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .soc-layout, .attacker-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .split-2 { grid-template-columns: 1fr; }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all .15s ease; text-decoration: none;
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, .25); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 2px 6px rgba(220, 38, 38, .25); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: #fff; box-shadow: 0 2px 6px rgba(5, 150, 105, .25); }
+    .btn-success:hover:not(:disabled) { background: var(--success-hover); transform: translateY(-1px); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: #94a3b8; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: .02em; text-transform: uppercase;
+    }
+    .badge-fraud { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .badge-safe { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .badge-open { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-ai { background: var(--purple-soft); color: var(--purple); border: 1px solid #ddd6fe; }
+    .badge-neutral { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+    .id-tag {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; margin: 2px 4px 2px 0;
+    }
+
+    /* How it works / Why Gemini 4 Neon banner */
+    .explainer-box {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+    }
+    .explainer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+    .explainer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    @media (max-width: 850px) { .explainer-grid { grid-template-columns: 1fr; } }
+    .explainer-step {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .explainer-step .step-num {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      color: #93c5fd; margin-bottom: 5px;
+    }
+    .explainer-step h4 { margin: 0 0 6px; font-size: 14px; color: #fff; }
+    .explainer-step p { margin: 0; font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+
+    /* Quick Demo Strip */
+    .demo-strip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .demo-strip-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; }
+    .scenario-chip {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .scenario-chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .scenario-chip.fraud-chip:hover { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .scenario-chip.safe-chip:hover { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .dot-r { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+    .dot-g { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+    /* Alert List Items */
+    .alert-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fff;
+      transition: all .15s;
+      cursor: pointer;
+    }
+    .alert-item:hover { border-color: #93c5fd; box-shadow: 0 3px 10px rgba(37, 99, 235, .08); }
+    .alert-item.selected { border-color: var(--primary); background: #f8fbff; box-shadow: 0 0 0 2px rgba(37, 99, 235, .15); }
+    .alert-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .alert-title { font-weight: 700; font-size: 14px; color: var(--text); }
+    .alert-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
+    .rule-pill-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .rule-pill {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;
+    }
+
+    /* Live Investigation Waves */
+    .wave-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+    .wave-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+    .check-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #fff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text);
+    }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid #bfdbfe; border-top-color: #2563eb;
+      border-radius: 50%; animation: spin .7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Case Decision Workspace */
+    .verdict-banner {
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .verdict-banner.confirmed { background: linear-gradient(135deg, #fef2f2, #fff1f2); border: 1px solid #fecaca; }
+    .verdict-banner.cleared { background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border: 1px solid #a7f3d0; }
+    .risk-gauge {
+      min-width: 104px; text-align: center; background: #fff;
+      border-radius: 12px; padding: 10px 14px; border: 1px solid var(--border);
+    }
+    .risk-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; }
+    .risk-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+    .signal-box {
+      border-radius: 12px; padding: 14px 16px; border: 1px solid var(--border); background: #fff;
+    }
+    .signal-box.fraud-box { border-color: #fecaca; background: #fffafa; }
+    .signal-box.safe-box { border-color: #a7f3d0; background: #f8fffc; }
+    .signal-box h4 { margin: 0 0 10px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .signal-box ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #334155; }
+
+    /* Visual Timeline */
+    .timeline { position: relative; padding-left: 22px; margin: 12px 0; }
+    .timeline::before {
+      content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px;
+      width: 2px; background: #e2e8f0;
+    }
+    .tl-item { position: relative; margin-bottom: 12px; font-size: 13px; line-height: 1.5; }
+    .tl-item::before {
+      content: ""; position: absolute; left: -20px; top: 5px;
+      width: 10px; height: 10px; border-radius: 50%; background: var(--primary);
+      border: 2px solid #fff; box-shadow: 0 0 0 2px #bfdbfe;
+    }
+    .tl-time { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    /* Guardrails Audit Card */
+    .guardrail-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .guardrail-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 9px 10px; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; margin-top: 8px; font-size: 12.5px;
+    }
+    .gr-icon {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    }
+    .gr-pass { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .gr-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .gr-fail { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    /* Decision Action Box */
+    .decision-box {
+      border: 2px solid var(--primary-border);
+      background: linear-gradient(180deg, #f8fbff, #ffffff);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 16px;
+    }
+
+    /* Why Neon Bar */
+    .neon-justify {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 12px;
+      padding: 12px 14px; margin-top: 14px; font-size: 12px;
+    }
+    @media (max-width: 700px) { .neon-justify { grid-template-columns: 1fr; } }
+
+    /* Attacker Scenario Cards */
+    .sim-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      transition: .15s;
+    }
+    .sim-card:hover { border-color: #94a3b8; box-shadow: var(--shadow-sm); }
+    .sim-card h4 { margin: 0 0 4px; font-size: 14px; }
+    .sim-card p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    .feed-panel {
+      background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 18px;
+      min-height: 280px; font-size: 13px; line-height: 1.6;
+    }
+    .feed-step {
+      padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.06);
+      border-left: 3px solid #3b82f6; margin-bottom: 10px;
+    }
+    .feed-step.alert-step { border-left-color: #f59e0b; background: rgba(245, 158, 11, .12); }
+
+    /* Mobile Phone Frame — Standard iPhone Pro Max (430 x 932 logical viewport) */
+    .mobile-wrap { display: grid; grid-template-columns: 340px 454px; gap: 32px; justify-content: center; align-items: start; }
+    @media (max-width: 880px) { .mobile-wrap { grid-template-columns: 1fr; } }
+    .phone-frame {
+      width: 454px;
+      height: 956px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #f8fafc;
+      border: 12px solid #111827;
+      border-radius: 56px;
+      overflow: hidden;
+      box-shadow: 0 0 0 2px #475569, 0 24px 60px rgba(15, 23, 42, .26);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-statusbar {
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700;
+      padding: 14px 28px 10px; display: flex; justify-content: space-between; align-items: center;
+      flex-shrink: 0; position: relative;
+    }
+    .dynamic-island {
+      position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+      width: 122px; height: 32px; background: #000; border-radius: 999px;
+      display: flex; align-items: center; justify-content: flex-end; padding-right: 10px;
+    }
+    .dynamic-island::after {
+      content: ""; width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #334155, #0f172a 70%);
+    }
+    .phone-body {
+      padding: 10px 20px 18px;
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .phone-body::-webkit-scrollbar { width: 5px; }
+    .phone-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    .phone-tabbar {
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid #e2e8f0;
+      padding: 9px 18px 4px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .phone-tabbar button {
+      background: none; border: none; padding: 4px 2px; cursor: pointer;
+      font-family: inherit; font-size: 11px; font-weight: 600; color: #64748b;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      border-radius: 8px; transition: color .15s;
+    }
+    .phone-tabbar button:hover { color: var(--navy); }
+    .phone-tabbar button.tab-active { color: var(--primary); font-weight: 800; }
+    .mob-tab-pane { display: none; }
+    .mob-tab-pane.active { display: block; animation: fadeIn .18s ease; }
+    .cat-bar-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+    .cat-bar-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+    .coach-card {
+      background: linear-gradient(135deg, #312e81 0%, #5b21b6 100%);
+      color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(91, 33, 182, .25);
+    }
+    .save-action-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 13px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .phone-homebar {
+      height: 22px;
+      background: rgba(255,255,255,.94);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .phone-homebar span {
+      width: 138px; height: 5px; border-radius: 99px; background: #0f172a; opacity: .85;
+    }
+    .ios-push-toast {
+      position: absolute;
+      top: 52px; left: 14px; right: 14px;
+      background: rgba(15, 23, 42, .96);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .38);
+      border: 1px solid rgba(255,255,255,.15);
+      z-index: 30;
+      display: none;
+      animation: slideDownPush .35s cubic-bezier(.22,1,.36,1);
+    }
+    .ios-push-toast.show { display: block; }
+    .ios-push-toast.fraud-toast { border-color: #f87171; background: rgba(127, 29, 29, .97); }
+    .ios-push-toast.safe-toast { border-color: #34d399; background: rgba(6, 78, 59, .97); }
+    @keyframes slideDownPush {
+      from { opacity: 0; transform: translateY(-28px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .txn-item.txn-new {
+      border-color: #fca5a5;
+      background: #fff5f5;
+      animation: fadeIn .3s ease;
+    }
+    .phone-statusbar-unused { display: none; }
+    .bank-card-ui {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(29, 78, 216, .28);
+    }
+    .push-card {
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      animation: fadeIn .25s ease;
+    }
+    .push-fraud { background: #fef2f2; border: 1.5px solid #fca5a5; }
+    .push-safe { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
+    .push-wait { background: #fffbeb; border: 1.5px solid #fcd34d; }
+    .txn-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 12px; background: #fff; border: 1px solid var(--border);
+      border-radius: 11px; margin-bottom: 8px; font-size: 13px;
+    }
+
+    /* Audit Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr.clickable-row { cursor: pointer; transition: background .12s; }
+    tr.clickable-row:hover { background: #f8fafc; }
+
+    select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); font-size: 13px; font-weight: 500; background: #fff;
+    }
+    pre.raw-json {
+      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px;
+      font-size: 11.5px; overflow-x: auto; white-space: pre-wrap; max-height: 260px;
+    }
+    .empty-state {
+      text-align: center; padding: 44px 20px; color: var(--muted);
+    }
+    .empty-state h3 { color: var(--text); margin: 10px 0 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">TraceGuard</div>
+      </div>
+      <span class="brand-badge">Powered by Gemini 4 Neon</span>
+    </div>
+    <nav>
+      <a href="/" id="nav-soc">Fraud Command Center</a>
+      <a href="/attacker" id="nav-attacker">Simulate an Attack</a>
+      <a href="/mobile" id="nav-mobile">Customer Banking App</a>
+      <button class="btn-reset" onclick="resetDemo()">Reset Demo</button>
+    </nav>
+  </header>
+
+  <div class="subbar">
+    <div class="subbar-left">
+      <span><span class="live-dot"></span>Live Bank Environment: <strong>200 Customers</strong> · <strong>5,000+ Events</strong></span>
+      <span>|</span>
+      <span>Policy Mode: <strong>Human-in-the-Loop Enforced</strong> (AI recommends, Humans approve)</span>
+    </div>
+    <div>
+      Open in separate tabs for live demo:
+      <a href="/attacker" target="_blank">Attack Simulator ↗</a> ·
+      <a href="/mobile" target="_blank">Customer Phone ↗</a> ·
+      <a href="/" target="_blank">Command Center ↗</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================
+         1. FRAUD COMMAND CENTER (/)
+         ============================================================ -->
+    <section id="view-soc" class="view">
+      <!-- Top Executive KPIs -->
+      <div class="kpi-grid" id="dash-metrics"></div>
+
+      <!-- Plain-English Architecture & Why Gemini 4 Neon -->
+      <div class="explainer-box">
+        <div class="explainer-head" onclick="toggleExplainer()">
+          <div>
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#93c5fd">Why Gemini 4 Neon &amp; How Decisions Stay Safe</div>
+            <div style="font-size:15px;font-weight:700;margin-top:2px">3-Stage Fraud Defense: Automated Rules → Parallel AI Investigation → Verified Human Decision</div>
+          </div>
+          <span id="explainer-toggle" style="font-size:12px;color:#cbd5e1;font-weight:600">Hide Details ▲</span>
+        </div>
+        <div class="explainer-grid" id="explainer-body">
+          <div class="explainer-step">
+            <div class="step-num">Stage 1 · Instant Bank Rules</div>
+            <h4>Flags Unusual Activity in &lt;1ms</h4>
+            <p>Simple bank rules catch big payments, rapid bursts, or logins from two countries. <strong>The catch:</strong> rules alone trigger false alarms on honest customers (like business travellers).</p>
+          </div>
+          <div class="explainer-step">
+            <div class="step-num">Stage 2 · Why Gemini 4 Neon?</div>
+            <h4>Parallel Investigation in ~2 Seconds</h4>
+            <p>Instead of an analyst spending <strong>18 minutes</strong> checking 6 screens one-by-one, Gemini 4 Neon queries Profile, Sign-Ins, Spending, Security Logs &amp; Linked Accounts <strong>at the exact same time</strong> — fast enough to stop a wire before money leaves.</p>
+          </div>
+          <div class="explainer-step">
+            <div class="step-num">Stage 3 · Hard Guardrails &amp; Sign-Off</div>
+            <h4>100% Verified Evidence · Human Final Call</h4>
+            <p>Every AI conclusion is automatically audited: every cited bank record ID is verified against real data, privacy boundaries are checked, and <strong>no account is ever frozen without Analyst or Customer confirmation.</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-Click Scenario Launcher right on Command Center -->
+      <div class="demo-strip">
+        <span class="demo-strip-label">Quick Live Demo:</span>
+        <button class="scenario-chip fraud-chip" onclick="quickTrigger('account_takeover')"><span class="dot-r"></span>Account Takeover ($14.5k)</button>
+        <button class="scenario-chip fraud-chip" onclick="quickTrigger('sim_swap')"><span class="dot-r"></span>SIM Swap ($9k)</button>
+        <button class="scenario-chip fraud-chip" onclick="quickTrigger('mule_ring')"><span class="dot-r"></span>Money Mule Ring ($25k)</button>
+        <button class="scenario-chip fraud-chip" onclick="quickTrigger('card_testing')"><span class="dot-r"></span>Card Testing Bot</button>
+        <button class="scenario-chip fraud-chip" onclick="quickTrigger('impersonation_scam')"><span class="dot-r"></span>Remote-Access Scam ($8.9k)</button>
+        <span style="color:#cbd5e1">|</span>
+        <button class="scenario-chip safe-chip" onclick="quickTrigger('legit_traveller')"><span class="dot-g"></span>Legit Tokyo Trip ($3.4k)</button>
+        <button class="scenario-chip safe-chip" onclick="quickTrigger('legit_big_purchase')"><span class="dot-g"></span>Legit Large Payment ($6.8k)</button>
+      </div>
+
+      <!-- Main 2-Column SOC Workspace -->
+      <div class="soc-layout">
+        <!-- Left: Alert Queue -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div>
+              <h3 style="margin:0;font-size:16px">Incoming Alerts</h3>
+              <div style="font-size:12px;color:var(--muted)">Flagged by bank rules · Ready for AI review</div>
+            </div>
+            <span id="alert-count-badge" class="badge badge-neutral">0 Alerts</span>
+          </div>
+          <div id="alert-list">
+            <div class="empty-state" style="padding:28px 10px">
+              <div style="font-size:13px">No active alerts yet.<br>Click any <strong>Quick Live Demo</strong> button above or launch one from <a href="/attacker" style="color:var(--primary);font-weight:600">Simulate an Attack</a>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live AI Investigation + Case Decision Workspace -->
+        <div>
+          <div class="card" id="investigation-panel" style="margin-bottom:18px;display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div>
+                <h3 style="margin:0;font-size:16px">Live AI Investigation</h3>
+                <div style="font-size:12px;color:var(--muted)">Gemini 4 Neon is checking multiple bank records in parallel</div>
+              </div>
+              <span id="inv-status-badge" class="badge badge-ai">Running</span>
+            </div>
+            <div id="trace-log"></div>
+          </div>
+
+          <div class="card" id="case-workspace">
+            <div class="empty-state">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M12 8v4"/><path d="M12 16h.01"/>
+              </svg>
+              <h3>Select an Alert to Investigate</h3>
+              <p style="max-width:440px;margin:0 auto;font-size:13px;line-height:1.6">
+                Launch any fraud attack or legitimate customer test above, then click <strong>Investigate with Gemini 4 Neon</strong> to see the full evidence, AI guardrail audit, and final decision controls.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Completed Investigations Audit Log -->
+      <div class="card" style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <h3 style="margin:0;font-size:16px">Completed Investigations &amp; Audit History</h3>
+            <div style="font-size:12px;color:var(--muted)">Click any row to re-open the full decision brief and guardrail report</div>
+          </div>
+        </div>
+        <div id="dash-cases"></div>
+      </div>
+
+      <!-- BigQuery Warehouse Analytics & Ask Your Fraud Data -->
+      <div class="card" style="margin-top:18px;border-color:#bfdbfe;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <h3 style="margin:0;font-size:16px">BigQuery Fraud Warehouse &amp; Executive Q&amp;A</h3>
+              <span class="badge badge-ai">Google Cloud BigQuery · DAK</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Every Gemini 4 Neon investigation streams to <code>traceguard_analytics.fraud_cases</code> for 30-day executive reporting &amp; read-only SQL Q&amp;A.</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="loadBigQueryAnalytics()">Refresh BigQuery</button>
+        </div>
+
+        <div id="bq-summary-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px"></div>
+        <div id="bq-scenario-bars" style="margin-bottom:16px"></div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:8px">Ask BigQuery in Plain English (Gemini 4 Neon → Safe Read-Only SQL)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <input id="bq-question" type="text" placeholder="e.g. Which fraud type caused the highest dollar risk this month?" style="flex:1;min-width:240px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:13px" />
+            <button class="btn btn-primary btn-sm" onclick="askBigQuery()">Run AI Query</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="scenario-chip" onclick="askBigQuery('Which attack type caused the highest dollar risk?')">Highest dollar risk by attack</button>
+            <button class="scenario-chip" onclick="askBigQuery('Compare confirmed fraud vs cleared false alarms with average risk score')">Fraud vs. False Alarms</button>
+            <button class="scenario-chip" onclick="askBigQuery('Show top 5 highest-risk confirmed fraud cases with amount at risk and headline')">Top 5 Highest-Risk Cases</button>
+          </div>
+          <div id="bq-ask-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         2. SIMULATE AN ATTACK (/attacker)
+         ============================================================ -->
+    <section id="view-attacker" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:22px">Live Scenario Simulator</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--muted)">Trigger realistic fraud attacks — or honest customer behavior — to see how TraceGuard separates real criminals from false alarms.</p>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);padding:8px 13px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="auto-investigate-toggle" checked style="width:15px;height:15px;accent-color:var(--primary)">
+          Auto-run Gemini 4 Neon &amp; push live alert to Customer Phone
+        </label>
+      </div>
+
+      <div class="attacker-layout">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <span class="badge badge-fraud">5 Fraud Attack Scenarios</span>
+              <span style="font-size:12px;color:var(--muted)">Should be caught &amp; stopped</span>
+            </div>
+
+            <div class="sim-card">
+              <div>
+                <h4>1. Account Takeover · Aarav Sharma ($14,500)</h4>
+                <p>Hacker logs in from Russia on a strange device, resets password &amp; 2FA, then wires $14,500 to a brand-new offshore account.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="launchAttack('account_takeover','CUST-001','Account Takeover')">Launch Attack</button>
+            </div>
+
+            <div class="sim-card">
+              <div>
+                <h4>2. SIM Swap Attack · Priya Nair ($9,000)</h4>
+                <p>Criminal hijacks customer's phone number via carrier SIM swap, steals SMS login code, and fires 4 rapid crypto transfers.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="launchAttack('sim_swap','CUST-002','SIM Swap Attack')">Launch Attack</button>
+            </div>
+
+            <div class="sim-card">
+              <div>
+                <h4>3. Money Mule Ring · Marcus Vance + 3 Accounts ($25,300)</h4>
+                <p>Four separate bank customers suddenly funnel $3,200 each into the exact same beneficiary, followed by a $12,500 outbound wire.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="launchAttack('mule_ring','CUST-003','Money Mule Ring')">Launch Attack</button>
+            </div>
+
+            <div class="sim-card">
+              <div>
+                <h4>4. Card Testing Bot · Liam O'Connor ($270)</h4>
+                <p>Automated bot tests a stolen card with 6 escalating charges ($1 → $2.50 → $5 → $12 → $50 → $200) inside 10 minutes.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="launchAttack('card_testing','CUST-007','Card Testing Bot')">Launch Attack</button>
+            </div>
+
+            <div class="sim-card" style="margin-bottom:0">
+              <div>
+                <h4>5. Remote-Access Scam · Robert Miller ($8,900)</h4>
+                <p>Customer uses their <em>own phone</em>, but a screen-sharing scam app (AnyDesk) is detected right before an $8,900 overseas wire.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="launchAttack('impersonation_scam','CUST-009','Remote-Access Scam')">Launch Attack</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <span class="badge badge-safe">2 Legitimate Customer Tests</span>
+              <span style="font-size:12px;color:var(--muted)">Should be cleared (No false block!)</span>
+            </div>
+
+            <div class="sim-card">
+              <div>
+                <h4>6. Business Trip to Tokyo · Meera Krishnan ($3,400)</h4>
+                <p>Large overseas hotel charge triggers bank rules — but customer pre-registered Tokyo travel and used their own trusted phone.</p>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="launchAttack('legit_traveller','CUST-008','Business Trip to Tokyo')">Simulate Spend</button>
+            </div>
+
+            <div class="sim-card" style="margin-bottom:0">
+              <div>
+                <h4>7. Large Trusted Payment · Hannah Brooks ($6,800)</h4>
+                <p>15x larger than usual payment triggers the Big Spend alert — but sent from home device to a 90-day trusted payee with zero red flags.</p>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="launchAttack('legit_big_purchase','CUST-010','Large Trusted Payment')">Simulate Spend</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Plain-English Live Event Feed -->
+        <div class="card" style="position:sticky;top:84px">
+          <h3 style="margin:0 0 6px;font-size:16px">What Just Happened</h3>
+          <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted)">Live plain-English feed of activity hitting the bank's systems.</p>
+          <div id="attack-term" class="feed-panel">
+            <div style="color:#94a3b8;text-align:center;padding-top:90px">
+              Choose any scenario on the left to inject live activity into the bank.
+            </div>
+          </div>
+          <div id="attack-links" style="display:none;margin-top:14px;gap:10px;flex-wrap:wrap">
+            <a href="/" target="_blank" class="btn btn-primary" style="flex:1">Open Fraud Command Center →</a>
+            <a id="mobile-victim-link" href="/mobile" target="_blank" class="btn btn-outline" style="flex:1">Open Customer's Phone →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. CUSTOMER BANKING APP (/mobile)
+         ============================================================ -->
+    <section id="view-mobile" class="view">
+      <div class="mobile-wrap">
+        <!-- Left Helper Panel -->
+        <div class="card">
+          <h3 style="margin:0 0 6px;font-size:16px">Customer Phone Preview</h3>
+          <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.5">
+            See exactly what the customer sees on their phone. When TraceGuard confirms fraud, the customer gets an instant alert and can <strong>confirm or unlock</strong> in one tap.
+          </p>
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Switch Customer Account</label>
+          <select id="mobile-cust" onchange="loadMobile()">
+            <option value="CUST-001">Aarav Sharma · Account Takeover</option>
+            <option value="CUST-002">Priya Nair · SIM Swap Attack</option>
+            <option value="CUST-003">Marcus Vance · Money Mule Ring</option>
+            <option value="CUST-007">Liam O'Connor · Card Testing</option>
+            <option value="CUST-009">Robert Miller · Remote-Access Scam</option>
+            <option value="CUST-008">Meera Krishnan · Tokyo Business Trip</option>
+            <option value="CUST-010">Hannah Brooks · Large Trusted Payment</option>
+          </select>
+
+          <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--navy);cursor:pointer">
+            <input type="checkbox" id="mobile-autofollow" checked style="width:15px;height:15px;accent-color:var(--primary)">
+            Auto-follow live attacks from Simulator
+          </label>
+
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">Test Legitimate Purchases (Happy Path)</div>
+            <button class="btn btn-success" style="width:100%;margin-bottom:8px" onclick="runMobileLegit('legit_traveller','CUST-008')">Pay $3,400 at Park Hyatt Tokyo</button>
+            <button class="btn btn-outline" style="width:100%;color:var(--success);border-color:var(--success-border)" onclick="runMobileLegit('legit_big_purchase','CUST-010')">Pay $6,800 Trusted Utility (Hannah)</button>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45">
+              These trigger the bank's Large Spend rule — watch Gemini 4 Neon verify the travel notice / trusted payee in seconds and <strong>clear &amp; pay automatically</strong> with no false block.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Smartphone Mockup (iPhone Pro Max 430x932) -->
+        <div class="phone-frame">
+          <div class="phone-statusbar">
+            <span>9:41</span>
+            <div class="dynamic-island"></div>
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px">5G · 100%</span>
+          </div>
+          <div id="mob-push-toast" class="ios-push-toast" onclick="this.classList.remove('show')"></div>
+          <div class="phone-body">
+            <!-- TAB 1: ACCOUNTS -->
+            <div id="mob-pane-accounts" class="mob-tab-pane active">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase">TraceGuard Bank</div>
+                  <strong style="font-size:18px;color:var(--navy)">My Checking Account</strong>
+                </div>
+                <span id="mob-status" class="badge badge-safe">Protected</span>
+              </div>
+
+              <div class="bank-card-ui" style="padding:20px;border-radius:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85">
+                  <span>AVAILABLE BALANCE</span>
+                  <span>VISA PLATINUM</span>
+                </div>
+                <div id="mob-balance" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:34px;font-weight:800;margin:8px 0 8px">$41,205.12</div>
+                <div id="mob-hold-line" style="font-size:11.5px;margin-bottom:10px"></div>
+                <div id="mob-meta" style="font-size:12.5px;opacity:.92"></div>
+              </div>
+
+              <div id="mob-notifs"></div>
+
+              <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 10px">Recent Activity</div>
+              <div id="mob-txns"></div>
+            </div>
+
+            <!-- TAB 2: SPENDING REPORTS (PAYMENT SEGREGATION) -->
+            <div id="mob-pane-reports" class="mob-tab-pane">
+              <div style="margin:4px 0 14px">
+                <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase">Payment Segregation</div>
+                <strong style="font-size:18px;color:var(--navy)">Spending Reports</strong>
+              </div>
+              <div id="mob-reports-content"></div>
+            </div>
+
+            <!-- TAB 3: GEMINI 4 NEON AI SAVINGS COACH -->
+            <div id="mob-pane-coach" class="mob-tab-pane">
+              <div style="margin:4px 0 14px">
+                <div style="font-size:11px;font-weight:700;color:var(--purple);letter-spacing:.04em;text-transform:uppercase">Gemini 4 Neon · Personal Advisor</div>
+                <strong style="font-size:18px;color:var(--navy)">Save More Money</strong>
+              </div>
+              <div id="mob-coach-content"></div>
+            </div>
+
+            <!-- TAB 4: SECURITY -->
+            <div id="mob-pane-security" class="mob-tab-pane">
+              <div style="margin:4px 0 14px">
+                <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase">Account Protection</div>
+                <strong style="font-size:18px;color:var(--navy)">Security &amp; Devices</strong>
+              </div>
+              <div id="mob-security-content"></div>
+            </div>
+          </div>
+          <div class="phone-tabbar">
+            <button id="mtab-accounts" class="tab-active" onclick="switchMobileTab('accounts')">Accounts</button>
+            <button id="mtab-reports" onclick="switchMobileTab('reports')">Reports</button>
+            <button id="mtab-coach" onclick="switchMobileTab('coach')">AI Coach</button>
+            <button id="mtab-security" onclick="switchMobileTab('security')">Security</button>
+          </div>
+          <div class="phone-homebar"><span></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const INITIAL_VIEW = "__INITIAL_VIEW__";
+    const params = new URLSearchParams(window.location.search);
+
+    let activeAlertId = null;
+    let activeCaseId = null;
+    let cachedCases = {};
+    let isInvestigating = false;
+    let lastSeenGlobalAlertId = null;
+    let lastSeenMobileAlertId = null;
+    let lastSeenMobileCaseId = null;
+    let lastMobileSignature = null;
+    let openMobileDetails = new Set();
+    let appliedSavingsActions = new Set();
+    let activeMobileTab = 'accounts';
+    let lastMobileData = null;
+    let toastTimer = null;
+
+    const CAT_COLORS = {
+      'Food & Dining': '#f59e0b',
+      'Utilities': '#2563eb',
+      'Groceries': '#10b981',
+      'Travel & Transit': '#8b5cf6',
+      'Subscriptions': '#ec4899',
+      'Transfers': '#64748b',
+    };
+
+    function switchMobileTab(tab) {
+      activeMobileTab = tab;
+      ['accounts', 'reports', 'coach', 'security'].forEach(t => {
+        document.getElementById('mob-pane-' + t)?.classList.toggle('active', t === tab);
+        document.getElementById('mtab-' + t)?.classList.toggle('tab-active', t === tab);
+      });
+      if (tab === 'reports' || tab === 'coach') loadMobileInsights();
+      if (tab === 'security' && lastMobileData) renderMobileSecurity(lastMobileData);
+    }
+
+    async function loadMobileInsights() {
+      const cid = document.getElementById('mobile-cust').value;
+      const ins = await (await fetch('/api/customer/' + cid + '/insights')).json();
+      renderMobileReports(ins);
+      renderMobileCoach(ins);
+    }
+
+    function renderMobileReports(ins) {
+      const el = document.getElementById('mob-reports-content');
+      if (!el) return;
+      const fraudNote = ins.excluded_fraud_amount > 0
+        ? `<div style="background:var(--success-soft);border:1px solid var(--success-border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#065f46;font-weight:600">
+             Blocked fraud (${fmtMoney(ins.excluded_fraud_amount)}) is excluded so your spending report stays accurate.
+           </div>`
+        : '';
+      const bars = ins.categories.map(c => {
+        const col = CAT_COLORS[c.category] || '#3b82f6';
+        return `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:9px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+              <strong style="color:var(--navy)">${c.category}</strong>
+              <strong style="color:var(--navy)">${fmtMoney(c.amount)} <span style="font-weight:500;color:var(--muted);font-size:11.5px">(${c.percent}%)</span></strong>
+            </div>
+            <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${c.percent}%;background:${col}"></div></div>
+            <div style="font-size:11px;color:var(--muted)">${c.count} payment${c.count === 1 ? '' : 's'} · ${c.top_merchants.join(', ')}</div>
+          </div>`;
+      }).join('');
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+          <div style="background:#fff;border:1px solid var(--border);border-radius:13px;padding:12px">
+            <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase">60-Day Spend</div>
+            <div style="font-size:19px;font-weight:800;color:var(--navy);margin-top:3px">${fmtMoney(ins.total_spend_60d)}</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:13px;padding:12px">
+            <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase">Monthly Avg</div>
+            <div style="font-size:19px;font-weight:800;color:var(--primary);margin-top:3px">${fmtMoney(ins.monthly_avg_spend)}</div>
+          </div>
+        </div>
+        ${fraudNote}
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 8px">Category Breakdown</div>
+        ${bars}
+        <button class="btn btn-primary" style="width:100%;margin-top:8px;background:var(--purple)" onclick="switchMobileTab('coach'); runAiSavingsCoach();">
+          Ask Gemini 4 Neon How to Save More →
+        </button>`;
+    }
+
+    function renderMobileCoach(ins) {
+      const el = document.getElementById('mob-coach-content');
+      if (!el) return;
+      const cid = ins.customer_id;
+      const ai = ins.ai_coach;
+      if (!ai) {
+        el.innerHTML = `
+          <div class="coach-card">
+            <div style="font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em">Powered by Gemini 4 Neon</div>
+            <h3 style="margin:6px 0 6px;font-size:18px;color:#fff">Your Personal Money Coach</h3>
+            <p style="margin:0 0 14px;font-size:12.5px;opacity:.92;line-height:1.5">
+              Gemini 4 Neon analyzes your Utilities, Food &amp; Dining, Groceries, and Subscriptions to find real monthly savings and recommended actions.
+            </p>
+            <button class="btn" style="width:100%;background:#fff;color:#4c1d95;font-weight:700" onclick="runAiSavingsCoach()">
+              Analyze My Spending with Gemini 4 Neon
+            </button>
+          </div>`;
+        return;
+      }
+      const r = ai.report;
+      el.innerHTML = `
+        <div class="coach-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:11px;opacity:.85;text-transform:uppercase;font-weight:700">Estimated Monthly Savings</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;margin-top:2px">$${r.monthly_savings_potential}/mo</div>
+            </div>
+            <div style="background:rgba(255,255,255,.16);padding:8px 12px;border-radius:12px;text-align:center">
+              <div style="font-size:20px;font-weight:800">${r.health_score}</div>
+              <div style="font-size:10px;opacity:.85">HEALTH</div>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:600;margin-top:10px;line-height:1.45">${r.headline}</div>
+          <div style="font-size:11.5px;opacity:.85;margin-top:6px;line-height:1.45">${r.top_insight}</div>
+        </div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 8px">Recommended Actions</div>
+        ${r.recommended_actions.map((act, idx) => {
+          const key = cid + ':' + idx;
+          const done = appliedSavingsActions.has(key);
+          return `
+            <div class="save-action-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+                <strong style="font-size:13px;color:var(--navy)">${act.title}</strong>
+                <span class="badge badge-safe" style="font-size:10px">Save ~$${act.estimated_monthly_savings}/mo</span>
+              </div>
+              <div style="font-size:11px;color:var(--purple);font-weight:600;margin-bottom:4px">${act.category}</div>
+              <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px">${act.reason}</div>
+              <button class="btn btn-sm ${done ? 'btn-success' : 'btn-primary'}" style="width:100%" onclick="applySavingsAction('${key}')">
+                ${done ? '✓ Applied to Your Account' : act.action_label + ' (Recommended)'}
+              </button>
+            </div>`;
+        }).join('')}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin-top:8px">
+          <span>Gemini 4 Neon · ${(ai.latency_ms / 1000).toFixed(1)}s · ${ai.total_tokens.toLocaleString()} tok</span>
+          <button class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px" onclick="runAiSavingsCoach()">Refresh</button>
+        </div>`;
+    }
+
+    async function runAiSavingsCoach() {
+      const cid = document.getElementById('mobile-cust').value;
+      const el = document.getElementById('mob-coach-content');
+      if (el) {
+        el.innerHTML = `
+          <div class="coach-card" style="text-align:center;padding:28px 18px">
+            <span class="spinner" style="width:22px;height:22px;border-width:3px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>
+            <div style="font-weight:700;font-size:14px;margin-top:12px">Gemini 4 Neon is analyzing your spending...</div>
+            <div style="font-size:12px;opacity:.85;margin-top:4px">Checking Utilities, Food &amp; Dining, Groceries &amp; Subscriptions</div>
+          </div>`;
+      }
+      await fetch('/api/customer/' + cid + '/ai-coach', { method: 'POST' });
+      loadMobileInsights();
+    }
+
+    function applySavingsAction(key) {
+      appliedSavingsActions.add(key);
+      loadMobileInsights();
+    }
+
+    function renderMobileSecurity(d) {
+      const el = document.getElementById('mob-security-content');
+      if (!el) return;
+      const p = d.profile;
+      el.innerHTML = `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">TraceGuard AI Shield</div>
+          <div style="font-size:15px;font-weight:800;color:var(--success);margin-top:4px">Real-Time Protection Active</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;line-height:1.45">Gemini 4 Neon monitors every wire, card charge, and login against your profile and holds suspicious payments before money leaves.</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;font-size:12.5px">
+          <div style="font-weight:700;color:var(--navy);margin-bottom:8px">Registered Devices &amp; Travel</div>
+          <div style="margin-bottom:6px"><strong>Trusted Device:</strong> <span class="id-tag">${(p.known_devices || []).join(', ')}</span></div>
+          <div style="margin-bottom:6px"><strong>Home Country:</strong> ${p.home_country}</div>
+          <div><strong>Travel Notice:</strong> ${p.travel_flag ? `<span class="badge badge-safe">Active (${p.travel_country})</span>` : '<span class="badge badge-neutral">None registered</span>'}</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;font-size:12.5px">
+          <div style="font-weight:700;color:var(--navy);margin-bottom:6px">Protection Summary</div>
+          <div><strong>Fraud Blocked &amp; Protected:</strong> <span style="color:var(--success);font-weight:700">${fmtMoney(d.blocked_amount)}</span></div>
+          <div style="margin-top:4px"><strong>AI Investigations Run:</strong> ${d.cases.length}</div>
+        </div>`;
+    }
+
+    const TOOL_LABELS = {
+      get_profile: "Customer Profile & Travel Notice",
+      get_logins: "Recent Sign-Ins & Devices",
+      get_transactions: "Spending & Transfer History",
+      get_security_events: "Security & Password Changes",
+      get_payee_info: "Recipient Account Details",
+      find_linked_accounts: "Connected Accounts & Mule Check",
+    };
+
+    const SCENARIO_LABELS = {
+      account_takeover: "Account Takeover",
+      sim_swap: "SIM Swap Attack",
+      mule_ring: "Money Mule Ring",
+      card_testing: "Card Testing Bot",
+      impersonation_scam: "Remote-Access Scam",
+      legit_traveller: "Tokyo Business Trip",
+      legit_big_purchase: "Large Trusted Payment",
+    };
+
+    const SCENARIO_STORIES = {
+      account_takeover: [
+        "Normal sign-in from customer's US device.",
+        "Unrecognized device signs in from Russia 1 hour later.",
+        "Password and 2FA security token are reset from the unknown device.",
+        "$14,500 wire sent to brand-new offshore account (Offshore Holdings LLC)."
+      ],
+      sim_swap: [
+        "Mobile carrier logs a SIM card swap on Priya's phone number.",
+        "New device signs in using an intercepted SMS one-time passcode.",
+        "4 rapid instant transfers ($2,100–$2,400 each) sent to FastCrypto Exchange."
+      ],
+      mule_ring: [
+        "4 different customers each wire $3,200 to the same brand-new beneficiary (Apex Logistics).",
+        "Marcus Vance's account then sends an additional $12,500 outbound wire to the same recipient."
+      ],
+      card_testing: [
+        "6 rapid card charges ($1.00 → $2.50 → $5.00 → $12.00 → $49.99 → $199.99) hit Global Digital Goods within 10 minutes."
+      ],
+      impersonation_scam: [
+        "Customer logs in from their own trusted phone at home.",
+        "Security sensor detects an active screen-sharing app (AnyDesk) during the banking session.",
+        "Brand-new overseas recipient added and $8,900 wired immediately."
+      ],
+      legit_traveller: [
+        "Customer has a pre-registered business trip to Tokyo, Japan on file.",
+        "Customer signs in from Tokyo using their own known phone.",
+        "$3,400 hotel payment made to Park Hyatt Tokyo."
+      ],
+      legit_big_purchase: [
+        "Customer signs in from their own trusted home device and IP.",
+        "$6,800 payment sent to an existing trusted recipient added 90 days ago."
+      ]
+    };
+
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + '$' + Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '';
+      return iso.replace('T', ' ').replace('Z', ' UTC');
+    }
+
+    function toggleExplainer() {
+      const body = document.getElementById('explainer-body');
+      const lbl = document.getElementById('explainer-toggle');
+      const hidden = body.style.display === 'none';
+      body.style.display = hidden ? 'grid' : 'none';
+      lbl.textContent = hidden ? 'Hide Details ▲' : 'Show Details ▼';
+    }
+
+    function init() {
+      document.getElementById('view-' + INITIAL_VIEW).classList.add('active');
+      document.getElementById('nav-' + INITIAL_VIEW).classList.add('active');
+      if (INITIAL_VIEW === 'mobile') {
+        if (params.get('customer')) {
+          document.getElementById('mobile-cust').value = params.get('customer');
+        }
+        loadMobile(true);
+        setInterval(() => loadMobile(false), 2000);
+      }
+      if (INITIAL_VIEW === 'soc') {
+        loadAlerts();
+        loadDashboard();
+        loadBigQueryAnalytics();
+        setInterval(() => { if (!isInvestigating) { loadAlerts(); loadDashboard(); } }, 4500);
+      }
+    }
+
+    async function quickTrigger(scenarioId) {
+      const r = await fetch('/api/scenarios/' + scenarioId, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) return alert(d.detail || 'Could not trigger scenario');
+      activeAlertId = d.alert_id;
+      await loadAlerts();
+      await loadDashboard();
+      investigate(d.alert_id);
+    }
+
+    async function launchAttack(scenario, cid, label) {
+      const term = document.getElementById('attack-term');
+      const autoInv = document.getElementById('auto-investigate-toggle')?.checked ?? true;
+      const steps = SCENARIO_STORIES[scenario] || [];
+      term.innerHTML = `<div style="font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:10px">SIMULATING: ${label.toUpperCase()}</div>` +
+        steps.map((s, i) => `<div class="feed-step"><strong>Step ${i + 1}:</strong> ${s}</div>`).join('');
+
+      const r = await fetch('/api/scenarios/' + scenario, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) { term.innerHTML += `<div class="feed-step alert-step">Error: ${d.detail}</div>`; return; }
+
+      const rulesList = (d.rule_details || []).map(x => x.title).join(', ') || d.triggered_rules.join(', ');
+      term.innerHTML += `
+        <div class="feed-step alert-step">
+          <strong>Bank Alert Opened (${d.alert_id}):</strong><br>
+          Instant rules flagged: <strong>${rulesList}</strong>.
+        </div>`;
+      document.getElementById('mobile-victim-link').href = '/mobile?customer=' + cid;
+      document.getElementById('attack-links').style.display = 'flex';
+
+      if (autoInv) {
+        term.innerHTML += `<div class="feed-step" id="atk-ai-status"><span class="spinner" style="margin-right:8px;vertical-align:middle"></span><strong>Gemini 4 Neon AI</strong> is investigating bank records in parallel...</div>`;
+        const es = new EventSource('/api/cases/' + d.alert_id + '/investigate');
+        es.addEventListener('wave_start', e => {
+          const w = JSON.parse(e.data);
+          const el = document.getElementById('atk-ai-status');
+          if (el) el.innerHTML = `<span class="spinner" style="margin-right:8px;vertical-align:middle"></span><strong>Gemini 4 Neon AI · Round ${w.wave}:</strong> Checking ${w.calls.map(c => TOOL_LABELS[c.name] || c.name).join(', ')}...`;
+        });
+        es.addEventListener('case_complete', e => {
+          es.close();
+          const rec = JSON.parse(e.data);
+          const el = document.getElementById('atk-ai-status');
+          if (el) {
+            el.style.borderLeftColor = rec.case.verdict === 'confirmed' ? '#ef4444' : '#10b981';
+            el.innerHTML = `<strong>Gemini 4 Neon Finished (${(rec.latency_ms / 1000).toFixed(1)}s):</strong> ${rec.case.verdict === 'confirmed' ? 'FRAUD CONFIRMED' : 'CLEARED'} · Recommended Action: <strong>${rec.case.recommended_action}</strong> (Risk ${rec.case.risk_score}/100). Live popup sent to Customer Phone!`;
+          }
+        });
+        es.addEventListener('error', () => {
+          es.close();
+          const el = document.getElementById('atk-ai-status');
+          if (el) el.innerHTML = `<strong>Alert ready in Fraud Command Center</strong> — click Investigate there if another check was already running.`;
+        });
+      }
+    }
+
+    async function runMobileLegit(scenarioId, cid) {
+      document.getElementById('mobile-cust').value = cid;
+      lastMobileSignature = null;
+      const r = await fetch('/api/scenarios/' + scenarioId, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) return alert(d.detail);
+      await loadMobile(false);
+      const es = new EventSource('/api/cases/' + d.alert_id + '/investigate');
+      es.addEventListener('case_complete', () => {
+        es.close();
+        lastMobileSignature = null;
+        loadMobile(false);
+      });
+      es.addEventListener('error', () => { es.close(); });
+    }
+
+    function showMobilePush(title, body, type) {
+      const el = document.getElementById('mob-push-toast');
+      if (!el) return;
+      el.className = 'ios-push-toast show ' + (type === 'fraud' ? 'fraud-toast' : (type === 'safe' ? 'safe-toast' : ''));
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;opacity:.85;margin-bottom:3px">
+          <strong style="letter-spacing:.04em">TRACEGUARD BANK · NOW</strong>
+          <span>Tap to dismiss</span>
+        </div>
+        <div style="font-weight:700;font-size:13px;margin-bottom:2px">${title}</div>
+        <div style="font-size:12px;opacity:.92;line-height:1.4">${body}</div>`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 9000);
+    }
+
+    async function loadMobile(isInitial = false) {
+      const sel = document.getElementById('mobile-cust');
+      let cid = sel.value;
+      let d = await (await fetch('/api/customer/' + cid + '/view')).json();
+
+      // Auto-follow live attacks from /attacker when enabled
+      const autoFollow = document.getElementById('mobile-autofollow')?.checked;
+      const gAlert = d.latest_global_alert;
+      if (gAlert && gAlert.alert_id !== lastSeenGlobalAlertId) {
+        const isNewGlobal = lastSeenGlobalAlertId !== null;
+        lastSeenGlobalAlertId = gAlert.alert_id;
+        if (autoFollow && isNewGlobal && gAlert.customer_id !== cid) {
+          const optExists = Array.from(sel.options).some(o => o.value === gAlert.customer_id);
+          if (optExists) {
+            sel.value = gAlert.customer_id;
+            cid = gAlert.customer_id;
+            d = await (await fetch('/api/customer/' + cid + '/view')).json();
+          }
+        }
+      }
+
+      // Compute fingerprint so polling NEVER flickers or collapses expanded text when nothing changed
+      const sig = JSON.stringify({
+        cid,
+        bal: d.balance,
+        ph: d.pending_hold,
+        ba: d.blocked_amount,
+        tf: d.profile.travel_flag,
+        alerts: d.alerts.map(a => [a.alert_id, a.status, a.case_id, a.customer_response]),
+        cases: d.cases.map(c => [c.case_id, c.human_decision, c.customer_response, c.mock_action_taken]),
+        txns: d.transactions.slice(0, 6).map(t => [t.id, t.status])
+      });
+      if (sig === lastMobileSignature) {
+        return;
+      }
+      lastMobileSignature = sig;
+      lastMobileData = d;
+      if (activeMobileTab === 'reports' || activeMobileTab === 'coach') loadMobileInsights();
+      if (activeMobileTab === 'security') renderMobileSecurity(d);
+
+      document.getElementById('mob-balance').textContent = fmtMoney(d.balance);
+      const holdLine = document.getElementById('mob-hold-line');
+      if (d.pending_hold > 0) {
+        holdLine.innerHTML = `<span style="background:rgba(251,191,36,.28);color:#fef3c7;padding:3px 8px;border-radius:99px;font-weight:600">Pending Security Hold: ${fmtMoney(d.pending_hold)} (Not deducted)</span>`;
+      } else if (d.blocked_amount > 0) {
+        holdLine.innerHTML = `<span style="background:rgba(16,185,129,.28);color:#d1fae5;padding:3px 8px;border-radius:99px;font-weight:600">Fraud Blocked &amp; Protected: ${fmtMoney(d.blocked_amount)} ($0 lost)</span>`;
+      } else {
+        holdLine.innerHTML = '';
+      }
+      document.getElementById('mob-meta').innerHTML =
+        `<strong>${d.profile.name}</strong> · Home: ${d.profile.home_country}` +
+        (d.profile.travel_flag ? ` · <span style="background:rgba(16,185,129,.25);padding:2px 7px;border-radius:99px">Travel Registered: ${d.profile.travel_country}</span>` : '');
+
+      const st = document.getElementById('mob-status');
+      let notifHtml = '';
+      st.className = 'badge badge-safe';
+      st.textContent = 'Protected';
+
+      const latestAlert = d.alerts.length ? d.alerts[d.alerts.length - 1] : null;
+      const latestCase = d.cases.length ? d.cases[d.cases.length - 1] : null;
+      const latestTxn = d.transactions.length ? d.transactions[0] : null;
+
+      // Pop up live iOS push banner when a new attack/alert or completed AI verdict arrives
+      if (latestCase && latestCase.case_id !== lastSeenMobileCaseId) {
+        if (!isInitial) {
+          const isF = latestCase.case.verdict === 'confirmed';
+          const risk = latestCase.case.risk_score || Math.round(latestCase.case.confidence * 100);
+          showMobilePush(
+            isF
+              ? `Fraud Alert · Recommended: ${latestCase.case.recommended_action}`
+              : 'Payment Verified · Recommended: No Action',
+            (latestCase.case.headline || latestCase.case.plain_summary || 'Review your recent account activity.') +
+              (isF ? ` (Risk ${risk}/100 — Tap below to protect your account.)` : ''),
+            isF ? 'fraud' : 'safe'
+          );
+        }
+        lastSeenMobileCaseId = latestCase.case_id;
+        lastSeenMobileAlertId = latestCase.alert_id;
+      } else if (latestAlert && latestAlert.alert_id !== lastSeenMobileAlertId) {
+        if (!isInitial) {
+          const txnText = latestTxn ? `${fmtMoney(latestTxn.amount)} at ${latestTxn.merchant_or_payee}` : latestAlert.summary;
+          showMobilePush(
+            'Unusual Activity Detected',
+            `${txnText}. TraceGuard AI (Gemini 4 Neon) is checking your account right now...`,
+            'warn'
+          );
+        }
+        lastSeenMobileAlertId = latestAlert.alert_id;
+      }
+
+      for (const c of d.cases.slice().reverse()) {
+        if (c.case.verdict === 'confirmed') {
+          if (c.customer_response === 'authorized_by_me') {
+            st.className = 'badge badge-safe';
+            st.textContent = 'Unlocked';
+          } else {
+            st.className = 'badge badge-fraud';
+            st.textContent = c.human_decision === 'approved' ? c.case.recommended_action : 'Action Needed';
+          }
+          const risk = c.case.risk_score || Math.round(c.case.confidence * 100);
+          const actionBlock = c.customer_response
+            ? `<div style="margin-top:10px;padding:8px 10px;background:#fff;border-radius:8px;font-size:12px;font-weight:600;color:var(--navy)">${c.mock_action_taken}</div>`
+            : `<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px">
+                 <button class="btn btn-danger btn-sm" style="width:100%" onclick="custRespond('${c.case_id}','confirmed_fraud', ${risk}, '${c.case.recommended_action}')">
+                   No, This Is Fraud · ${c.case.recommended_action} (Recommended)
+                 </button>
+                 <button class="btn btn-outline btn-sm" style="width:100%;font-size:11.5px;color:var(--muted)" onclick="custRespond('${c.case_id}','authorized_by_me', ${risk}, '${c.case.recommended_action}')">
+                   Yes, That Was Me (Not Recommended · Releases Funds)
+                 </button>
+               </div>`;
+          notifHtml += `
+            <div class="push-card push-fraud">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">
+                <div style="font-weight:800;font-size:13px;color:var(--danger)">Security Alert · Did you authorize this?</div>
+                <span class="badge badge-fraud" style="font-size:10px">Risk ${risk}/100</span>
+              </div>
+              <div style="background:#fff;border:1px solid #fecaca;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:var(--navy)">
+                <strong style="color:var(--danger)">Recommended Action: ${c.case.recommended_action}</strong>
+                <div style="color:#475569;margin-top:2px;line-height:1.4">${c.case.headline || c.case.plain_summary || 'Suspicious activity detected on your account.'}</div>
+              </div>
+              <details ${openMobileDetails.has(c.case_id) ? 'open' : ''} ontoggle="this.open ? openMobileDetails.add('${c.case_id}') : openMobileDetails.delete('${c.case_id}')" style="margin-top:6px;font-size:12px;color:var(--muted)">
+                <summary style="cursor:pointer;color:var(--primary);font-weight:600">See full reason &amp; warning</summary>
+                <p style="margin:6px 0 0;line-height:1.45">${c.case.plain_summary || c.case.draft_str}</p>
+              </details>
+              ${actionBlock}
+            </div>`;
+        } else {
+          notifHtml += `
+            <div class="push-card push-safe">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+                <div style="font-weight:800;font-size:13px;color:var(--success)">Payment Verified &amp; Paid</div>
+                <span class="badge badge-safe" style="font-size:10px">Recommended: No Action</span>
+              </div>
+              <div style="font-size:12px;color:#065f46;line-height:1.45">${c.case.headline || 'We verified your payment using your trusted device and cleared it with zero interruption.'}</div>
+              <details ${openMobileDetails.has(c.case_id) ? 'open' : ''} ontoggle="this.open ? openMobileDetails.add('${c.case_id}') : openMobileDetails.delete('${c.case_id}')" style="margin-top:6px;font-size:12px;color:#047857">
+                <summary style="cursor:pointer;font-weight:600">Why we cleared this automatically</summary>
+                <p style="margin:6px 0 0;line-height:1.45">${c.case.plain_summary || c.case.draft_str}</p>
+              </details>
+            </div>`;
+        }
+      }
+
+      // Show neutral verification banner while AI is checking (NEVER recommend blocking before AI finishes!)
+      const openAlerts = d.alerts.filter(a => !a.case_id);
+      if (openAlerts.length) {
+        const oa = openAlerts[openAlerts.length - 1];
+        st.className = oa.customer_response === 'confirmed_fraud' ? 'badge badge-fraud' : (oa.customer_response === 'authorized_by_me' ? 'badge badge-safe' : 'badge badge-open');
+        st.textContent = oa.customer_response === 'confirmed_fraud' ? 'Hold Active' : (oa.customer_response === 'authorized_by_me' ? 'Paid' : 'Verifying');
+        const recentSec = (d.recent_security_events || []).filter(s => s.event_type !== 'mfa_verified')[0];
+        const secLine = recentSec ? `<div style="margin-top:6px;font-size:11.5px;color:#b45309"><strong>Security note:</strong> ${recentSec.details}</div>` : '';
+        const openBtns = oa.customer_response
+          ? `<div style="margin-top:10px;padding:8px 10px;background:#fff;border-radius:8px;font-size:12px;font-weight:600;color:var(--navy)">${oa.mock_action_taken}</div>`
+          : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+               <button class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger-border)" onclick="custRespondAlert('${oa.alert_id}','confirmed_fraud')">
+                 Not Me · Block
+               </button>
+               <button class="btn btn-outline btn-sm" style="color:var(--success);border-color:var(--success-border)" onclick="custRespondAlert('${oa.alert_id}','authorized_by_me')">
+                 Yes, Was Me
+               </button>
+             </div>`;
+        notifHtml = `
+          <div class="push-card push-wait">
+            <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--warn);margin-bottom:4px">
+              <span class="spinner"></span> Verifying with TraceGuard AI...
+            </div>
+            <div style="font-size:12px;color:#92400e;line-height:1.45">
+              ${latestTxn ? `<strong>${fmtMoney(latestTxn.amount)}</strong> at <strong>${latestTxn.merchant_or_payee}</strong> is being checked against your trusted device &amp; travel notice (${oa.alert_id}).` : `Checking recent activity (${oa.alert_id})...`}
+            </div>
+            ${secLine}
+            ${openBtns}
+          </div>` + notifHtml;
+      }
+
+      document.getElementById('mob-notifs').innerHTML = notifHtml;
+      document.getElementById('mob-txns').innerHTML = d.transactions.slice(0, 6).map(t => {
+        if (t.status === 'blocked_reversed') {
+          return `
+          <div class="txn-item" style="border-color:#a7f3d0;background:#f0fdf4">
+            <div>
+              <div style="font-weight:600;color:var(--navy)">${t.merchant_or_payee} <span class="badge badge-safe" style="font-size:9px;padding:2px 6px;margin-left:4px">BLOCKED · $0 LOST</span></div>
+              <div style="font-size:11px;color:var(--muted)">${t.channel.replace('_', ' ').toUpperCase()} · ${t.id} · Reversed before settlement</div>
+            </div>
+            <strong style="color:var(--muted);text-decoration:line-through">-${fmtMoney(t.amount)}</strong>
+          </div>`;
+        }
+        if (t.status === 'pending_review') {
+          return `
+          <div class="txn-item txn-new">
+            <div>
+              <div style="font-weight:600;color:var(--navy)">${t.merchant_or_payee} <span class="badge badge-open" style="font-size:9px;padding:2px 6px;margin-left:4px">HELD · REVIEW</span></div>
+              <div style="font-size:11px;color:var(--muted)">${t.channel.replace('_', ' ').toUpperCase()} · ${t.id} · Intercepted pre-settlement</div>
+            </div>
+            <strong style="color:var(--warn)">-${fmtMoney(t.amount)}</strong>
+          </div>`;
+        }
+        if (t.status === 'approved_settled') {
+          return `
+          <div class="txn-item" style="border-color:#bfdbfe;background:#f8fbff">
+            <div>
+              <div style="font-weight:600;color:var(--navy)">${t.merchant_or_payee} <span class="badge badge-safe" style="font-size:9px;padding:2px 6px;margin-left:4px">VERIFIED · PAID</span></div>
+              <div style="font-size:11px;color:var(--muted)">${t.channel.replace('_', ' ').toUpperCase()} · ${t.id}</div>
+            </div>
+            <strong style="color:var(--navy)">-${fmtMoney(t.amount)}</strong>
+          </div>`;
+        }
+        return `
+        <div class="txn-item">
+          <div>
+            <div style="font-weight:600;color:var(--navy)">${t.merchant_or_payee}</div>
+            <div style="font-size:11px;color:var(--muted)">${t.category || 'General'} · ${t.channel.replace('_', ' ').toUpperCase()}</div>
+          </div>
+          <strong style="color:var(--navy)">-${fmtMoney(t.amount)}</strong>
+        </div>`;
+      }).join('');
+    }
+
+    async function custRespondAlert(alertId, response) {
+      if (response === 'authorized_by_me') {
+        const ok = confirm('TraceGuard AI is still checking this unusual activity. Are you sure you authorized this transaction?');
+        if (!ok) return;
+      }
+      await fetch('/api/customer/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alert_id: alertId, response })
+      });
+      loadMobile(false);
+    }
+
+    async function custRespond(caseId, response, riskScore = 0, recAction = '') {
+      if (response === 'authorized_by_me' && riskScore >= 70) {
+        const ok = confirm(
+          `Warning: TraceGuard AI detected high fraud risk (${riskScore}/100) and recommends "${recAction}".\n\n` +
+          `If someone on the phone or via screen-sharing asked you to approve this, it may be a scam.\n\n` +
+          `Are you 100% sure you want to override the recommendation and release funds?`
+        );
+        if (!ok) return;
+      }
+      await fetch('/api/customer/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ case_id: caseId, response })
+      });
+      loadMobile(false);
+    }
+
+    async function loadAlerts() {
+      const { alerts, cases } = await (await fetch('/api/alerts')).json();
+      cachedCases = cases || {};
+      document.getElementById('alert-count-badge').textContent = `${alerts.length} Alert${alerts.length === 1 ? '' : 's'}`;
+      const el = document.getElementById('alert-list');
+      if (!alerts.length) {
+        el.innerHTML = `<div class="empty-state" style="padding:28px 10px"><div style="font-size:13px">No active alerts yet.<br>Click any <strong>Quick Live Demo</strong> button above to start.</div></div>`;
+        return;
+      }
+      el.innerHTML = alerts.map(a => {
+        const c = a.case_id ? cases[a.case_id] : null;
+        const badge = c
+          ? (c.case.verdict === 'confirmed'
+              ? `<span class="badge badge-fraud">Fraud · ${c.case.recommended_action}</span>`
+              : `<span class="badge badge-safe">Cleared · Safe</span>`)
+          : `<span class="badge badge-open">Needs Review</span>`;
+        const rules = (a.rule_details && a.rule_details.length)
+          ? a.rule_details.map(r => `<span class="rule-pill">${r.title}</span>`).join('')
+          : a.triggered_rules.map(r => `<span class="rule-pill">${r}</span>`).join('');
+        const isSel = (activeAlertId === a.alert_id) ? 'selected' : '';
+        return `
+          <div class="alert-item ${isSel}" onclick="selectAlert('${a.alert_id}', '${a.case_id || ''}')">
+            <div class="alert-top">
+              <div>
+                <div class="alert-title">${a.summary.split(':')[0]}</div>
+                <div style="font-size:11px;color:var(--muted)">${a.alert_id} · ${SCENARIO_LABELS[a.scenario_id] || 'Live Alert'} · <strong>${fmtMoney(a.amount_at_risk)}</strong> at risk</div>
+              </div>
+              ${badge}
+            </div>
+            <div class="rule-pill-list">${rules}</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              ${c
+                ? `<button class="btn btn-outline btn-sm" style="flex:1" onclick="event.stopPropagation(); openCase('${c.case_id}')">Open Decision Brief</button>
+                   <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); investigate('${a.alert_id}')">Re-run AI</button>`
+                : `<button class="btn btn-primary btn-sm" style="width:100%" onclick="event.stopPropagation(); investigate('${a.alert_id}')">Investigate with Gemini 4 Neon</button>`
+              }
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectAlert(alertId, caseId) {
+      activeAlertId = alertId;
+      if (caseId && cachedCases[caseId]) {
+        openCase(caseId);
+      }
+      loadAlerts();
+    }
+
+    function openCase(caseId) {
+      const rec = cachedCases[caseId];
+      if (!rec) return;
+      activeCaseId = caseId;
+      activeAlertId = rec.alert_id;
+      document.getElementById('investigation-panel').style.display = 'none';
+      renderCase(rec);
+    }
+
+    function investigate(alertId) {
+      isInvestigating = true;
+      activeAlertId = alertId;
+      const panel = document.getElementById('investigation-panel');
+      const log = document.getElementById('trace-log');
+      const badge = document.getElementById('inv-status-badge');
+      panel.style.display = 'block';
+      badge.className = 'badge badge-ai';
+      badge.textContent = 'Investigating...';
+      log.innerHTML = `<div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--primary);font-weight:600;padding:8px 0">
+        <span class="spinner"></span> Gemini 4 Neon is launching parallel bank record checks for <strong>${alertId}</strong>...
+      </div>`;
+
+      const es = new EventSource('/api/cases/' + alertId + '/investigate');
+      es.addEventListener('wave_start', e => {
+        const d = JSON.parse(e.data);
+        const pills = d.calls.map(c => `<span class="check-pill">${TOOL_LABELS[c.name] || c.name}</span>`).join('');
+        log.innerHTML += `
+          <div class="wave-card" id="wave-box-${d.wave}">
+            <div class="wave-head">
+              <span style="color:var(--primary)">Round ${d.wave} · Checking ${d.calls.length} bank record${d.calls.length > 1 ? 's' : ''} in parallel</span>
+              <span class="spinner" id="wave-spin-${d.wave}"></span>
+            </div>
+            <div class="check-pills">${pills}</div>
+          </div>`;
+      });
+      es.addEventListener('wave_result', e => {
+        const d = JSON.parse(e.data);
+        const spin = document.getElementById('wave-spin-' + d.wave);
+        if (spin) spin.outerHTML = `<span class="badge badge-safe">Done in ${d.duration_ms}ms</span>`;
+        const box = document.getElementById('wave-box-' + d.wave);
+        if (box) {
+          box.innerHTML += `<details style="margin-top:8px;font-size:12px"><summary style="cursor:pointer;color:var(--muted);font-weight:600">Inspect raw bank records returned</summary><pre class="raw-json">${JSON.stringify(d.results, null, 2)}</pre></details>`;
+        }
+      });
+      es.addEventListener('case_complete', e => {
+        es.close();
+        isInvestigating = false;
+        const rec = JSON.parse(e.data);
+        cachedCases[rec.case_id] = rec;
+        activeCaseId = rec.case_id;
+        badge.className = 'badge badge-safe';
+        badge.textContent = `Completed in ${(rec.latency_ms / 1000).toFixed(1)}s`;
+        renderCase(rec);
+        loadAlerts();
+        loadDashboard();
+      });
+      es.addEventListener('error', () => {
+        es.close();
+        isInvestigating = false;
+        badge.className = 'badge badge-fraud';
+        badge.textContent = 'Error';
+        log.innerHTML += `<div style="color:var(--danger);font-size:13px;font-weight:600;margin-top:8px">Investigation stream interrupted. Please try again.</div>`;
+      });
+    }
+
+    function renderCase(rec) {
+      const c = rec.case;
+      const g = rec.guardrails;
+      const ws = document.getElementById('case-workspace');
+      const isFraud = c.verdict === 'confirmed';
+      const confPct = Math.round(c.confidence * 100);
+      const riskScore = c.risk_score || (isFraud ? Math.max(85, confPct) : Math.min(18, 100 - confPct));
+      const riskColor = riskScore >= 70 ? 'var(--danger)' : (riskScore >= 35 ? 'var(--warn)' : 'var(--success)');
+
+      const totalCalls = (rec.waves || []).reduce((acc, w) => acc + (w.calls ? w.calls.length : 0), 0);
+      const fraudList = (c.fraud_signals && c.fraud_signals.length)
+        ? `<ul>${c.fraud_signals.map(s => `<li>${s}</li>`).join('')}</ul>`
+        : `<div style="font-size:12.5px;color:var(--muted)">No malicious indicators found.</div>`;
+      const safeList = (c.safe_signals && c.safe_signals.length)
+        ? `<ul>${c.safe_signals.map(s => `<li>${s}</li>`).join('')}</ul>`
+        : `<div style="font-size:12.5px;color:var(--muted)">No mitigating or reassuring signals found.</div>`;
+
+      const guardrailsHtml = g ? `
+        <div class="guardrail-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--navy)">AI Guardrails &amp; Bank Policy Audit</div>
+              <div style="font-size:12px;color:var(--muted)">Independent code checks verifying Gemini 4 Neon's output before you decide</div>
+            </div>
+            <span class="badge ${g.overall_status === 'passed' ? 'badge-safe' : 'badge-open'}">
+              ${g.overall_status === 'passed' ? 'All Guardrails Passed' : 'Senior Review Required'}
+            </span>
+          </div>
+          ${g.checks.map(ch => {
+            const cls = ch.status === 'pass' ? 'gr-pass' : (ch.status === 'warn' ? 'gr-warn' : 'gr-fail');
+            const sym = ch.status === 'pass' ? '✓' : (ch.status === 'warn' ? '!' : '✕');
+            return `
+              <div class="guardrail-row">
+                <div class="gr-icon ${cls}">${sym}</div>
+                <div>
+                  <div style="font-weight:700;color:var(--navy)">${ch.title}</div>
+                  <div style="color:#475569;margin-top:2px">${ch.detail}</div>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>` : '';
+
+      const decisionActionArea = rec.mock_action_taken
+        ? `<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+             <span class="badge ${isFraud ? 'badge-fraud' : 'badge-safe'}" style="font-size:12px;padding:7px 14px">Decision Recorded: ${rec.mock_action_taken}</span>
+             <a href="/mobile?customer=${rec.customer_id}" target="_blank" class="btn btn-outline btn-sm">View Customer's Phone ↗</a>
+           </div>`
+        : `<div style="display:flex;gap:10px;flex-wrap:wrap">
+             <button class="btn ${isFraud ? 'btn-danger' : 'btn-success'}" onclick="decide('${rec.case_id}','approved', ${riskScore}, '${c.recommended_action}')">
+               ${isFraud ? `Approve &amp; Execute: ${c.recommended_action} (Recommended)` : 'Approve &amp; Clear Customer · No Action (Recommended)'}
+             </button>
+             <button class="btn btn-outline" onclick="decide('${rec.case_id}','rejected', ${riskScore}, '${c.recommended_action}')">Override AI &amp; Escalate</button>
+             <a href="/mobile?customer=${rec.customer_id}" target="_blank" class="btn btn-outline">Ask Customer on Mobile App ↗</a>
+           </div>`;
+
+      ws.innerHTML = `
+        <div class="verdict-banner ${c.verdict}">
+          <div style="flex:1;min-width:240px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+              <span class="badge ${isFraud ? 'badge-fraud' : 'badge-safe'}">${isFraud ? 'Confirmed Fraud' : 'Cleared · Not Fraud'}</span>
+              <span class="badge badge-neutral">${rec.case_id} · ${rec.customer_id}</span>
+              <span style="font-size:12px;font-weight:600;color:var(--muted)">Recommended: <strong style="color:var(--navy)">${c.recommended_action}</strong></span>
+            </div>
+            <h2 style="margin:0 0 6px;font-size:19px;color:var(--navy)">${c.headline || (isFraud ? 'Suspicious Fraud Pattern Confirmed' : 'Legitimate Customer Activity Verified')}</h2>
+            <p style="margin:0;font-size:13.5px;color:#334155;line-height:1.55">${c.plain_summary || c.draft_str}</p>
+          </div>
+          <div class="risk-gauge">
+            <div class="risk-num" style="color:${riskColor}">${riskScore}<span style="font-size:14px;color:var(--muted)">/100</span></div>
+            <div class="risk-lbl">Risk Score</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${confPct}% AI confidence</div>
+          </div>
+        </div>
+
+        <!-- Pro / Con Evidence Balance -->
+        <div class="split-2">
+          <div class="signal-box fraud-box">
+            <h4 style="color:var(--danger)">Red Flags Found</h4>
+            ${fraudList}
+          </div>
+          <div class="signal-box safe-box">
+            <h4 style="color:var(--success)">Reassuring / Safe Signals</h4>
+            ${safeList}
+          </div>
+        </div>
+
+        <!-- Guardrails & Policy Audit -->
+        ${guardrailsHtml}
+
+        <!-- Visual Event Timeline -->
+        <div style="margin-top:16px">
+          <h4 style="margin:0 0 8px;font-size:14px">Verified Timeline of Events</h4>
+          <div class="timeline">
+            ${c.attack_timeline.map(t => `
+              <div class="tl-item">
+                <div class="tl-time">${fmtTime(t.timestamp)} · <span class="id-tag">${t.evidence_id}</span></div>
+                <div style="color:#1e293b;margin-top:2px">${t.summary}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Why Gemini 4 Neon was used here -->
+        <div class="neon-justify">
+          <div>
+            <div style="font-weight:700;color:var(--purple)">Why Gemini 4 Neon?</div>
+            <div style="color:#475569;margin-top:2px">Ran <strong>${totalCalls} bank checks</strong> across <strong>${(rec.waves || []).length} parallel rounds</strong> in <strong>${(rec.latency_ms / 1000).toFixed(1)}s</strong>.</div>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--purple)">Speed vs. Manual Review</div>
+            <div style="color:#475569;margin-top:2px">Typical manual lookup takes <strong>~${rec.estimated_manual_minutes || 18} mins</strong> — too slow to stop instant wires.</div>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--purple)">Efficiency &amp; Grounding</div>
+            <div style="color:#475569;margin-top:2px"><strong>${(rec.total_tokens || 0).toLocaleString()}</strong> tokens total · <strong>${c.evidence_ids.length}</strong> real bank records cited.</div>
+          </div>
+        </div>
+
+        <!-- Ready-to-file Regulatory Report -->
+        <details style="margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface-soft)">
+          <summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--navy)">Ready-to-File Regulatory Report (Suspicious Transaction Report)</summary>
+          <p style="margin:10px 0 6px;font-size:13px;color:#334155;line-height:1.6;white-space:pre-wrap">${c.draft_str}</p>
+          <div style="font-size:12px;color:var(--muted)">Cited Evidence IDs: ${c.evidence_ids.map(id => `<span class="id-tag">${id}</span>`).join('')}</div>
+        </details>
+
+        <!-- Final Human Decision Bar -->
+        <div class="decision-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--primary)">Final Human Decision Required</div>
+            <span class="badge ${isFraud ? 'badge-fraud' : 'badge-safe'}" style="font-size:11.5px;padding:5px 11px">Recommended Action: ${c.recommended_action}</span>
+          </div>
+          <div style="font-size:13px;color:#334155;margin-bottom:12px;line-height:1.5">
+            ${c.decision_impact || (isFraud ? `Approving will immediately apply "${c.recommended_action}" to protect ${fmtMoney(rec.amount_at_risk)}.` : 'Approving will close this alert with zero friction to the customer.')}
+          </div>
+          <div id="human-step">${decisionActionArea}</div>
+        </div>`;
+    }
+
+    async function decide(id, decision, riskScore = 0, recAction = '') {
+      if (decision === 'rejected' && riskScore >= 70) {
+        const ok = confirm(
+          `Override Warning: Gemini 4 Neon and all bank guardrails verified high fraud risk (${riskScore}/100) and recommend "${recAction}".\n\n` +
+          `Overriding this recommendation will escalate the case to the Senior Fraud Team. Proceed?`
+        );
+        if (!ok) return;
+      }
+      const rec = await (await fetch('/api/cases/' + id + '/decision', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision })
+      })).json();
+      cachedCases[rec.case_id] = rec;
+      renderCase(rec);
+      loadAlerts();
+      loadDashboard();
+    }
+
+    async function loadDashboard() {
+      const d = await (await fetch('/api/dashboard')).json();
+      document.getElementById('dash-metrics').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Money Protected</div>
+          <div class="kpi-val" style="color:var(--danger)">${fmtMoney(d.amount_protected)}</div>
+          <div class="kpi-sub">${d.confirmed} confirmed fraud case${d.confirmed === 1 ? '' : 's'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">False Alarms Cleared</div>
+          <div class="kpi-val" style="color:var(--success)">${d.cleared}</div>
+          <div class="kpi-sub">Honest customers not blocked</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Analyst Time Saved</div>
+          <div class="kpi-val" style="color:var(--primary)">${d.minutes_saved} mins</div>
+          <div class="kpi-sub">18 min manual → ${(d.avg_latency_ms / 1000).toFixed(1)}s avg AI</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gemini 4 Neon Efficiency</div>
+          <div class="kpi-val">${d.avg_latency_ms ? (d.avg_latency_ms / 1000).toFixed(1) + 's' : '—'}</div>
+          <div class="kpi-sub">${d.total_tokens.toLocaleString()} tokens used across ${d.total_cases} case${d.total_cases === 1 ? '' : 's'}</div>
+        </div>`;
+
+      const container = document.getElementById('dash-cases');
+      if (!d.cases.length) {
+        container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:12px 0">No completed investigations yet. Run any Quick Live Demo scenario above to populate the audit table.</div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Case &amp; Scenario</th>
+                <th>AI Verdict</th>
+                <th>Risk</th>
+                <th>Guardrails</th>
+                <th>Speed &amp; Parallel Checks</th>
+                <th>Final Human Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.cases.map(c => {
+                cachedCases[c.case_id] = c;
+                const isFraud = c.case.verdict === 'confirmed';
+                const checks = (c.waves || []).reduce((a, w) => a + (w.calls ? w.calls.length : 0), 0);
+                const grBadge = c.guardrails
+                  ? (c.guardrails.overall_status === 'passed'
+                      ? `<span class="badge badge-safe">Verified (${c.guardrails.verified_evidence_count}/${c.guardrails.total_cited_evidence})</span>`
+                      : `<span class="badge badge-open">Review Needed</span>`)
+                  : `<span class="badge badge-neutral">N/A</span>`;
+                return `
+                  <tr class="clickable-row" onclick="openCase('${c.case_id}')">
+                    <td><strong>${c.case_id}</strong><div style="font-size:11.5px;color:var(--muted)">${SCENARIO_LABELS[c.scenario_id] || c.customer_id}</div></td>
+                    <td><span class="badge ${isFraud ? 'badge-fraud' : 'badge-safe'}">${isFraud ? 'Fraud · ' + c.case.recommended_action : 'Cleared'}</span></td>
+                    <td><strong>${c.case.risk_score || Math.round(c.case.confidence * 100)}/100</strong></td>
+                    <td>${grBadge}</td>
+                    <td><strong>${(c.latency_ms / 1000).toFixed(1)}s</strong> <span style="color:var(--muted)">(${checks} checks · ${c.total_tokens.toLocaleString()} tok)</span></td>
+                    <td style="font-size:12px;font-weight:600;color:${c.mock_action_taken ? 'var(--navy)' : 'var(--warn)'}">${c.mock_action_taken || 'Awaiting Analyst / Customer'}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function loadBigQueryAnalytics() {
+      const grid = document.getElementById('bq-summary-grid');
+      const bars = document.getElementById('bq-scenario-bars');
+      if (!grid) return;
+      try {
+        const d = await (await fetch('/api/analytics/bigquery')).json();
+        if (d.source !== 'bigquery' || !d.totals) {
+          grid.innerHTML = `<div style="font-size:12.5px;color:var(--muted)">BigQuery warehouse syncing...</div>`;
+          return;
+        }
+        const t = d.totals;
+        grid.innerHTML = `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">30-Day Protected (BQ)</div>
+            <div style="font-size:21px;font-weight:800;color:var(--danger);margin-top:3px">${fmtMoney(t.total_protected_usd)}</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Warehouse Cases</div>
+            <div style="font-size:21px;font-weight:800;color:var(--navy);margin-top:3px">${t.total_cases} <span style="font-size:12px;font-weight:600;color:var(--muted)">(${t.confirmed_fraud} fraud · ${t.false_alarms_cleared} cleared)</span></div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Guardrail Pass Rate</div>
+            <div style="font-size:21px;font-weight:800;color:var(--success);margin-top:3px">${t.guardrail_pass_rate}%</div>
+          </div>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase">Avg Warehouse Speed</div>
+            <div style="font-size:21px;font-weight:800;color:var(--primary);margin-top:3px">${((t.avg_latency_ms || 0) / 1000).toFixed(1)}s</div>
+          </div>`;
+        const maxUsd = Math.max(...(d.by_scenario || []).map(x => Number(x.total_usd || 0)), 1);
+        bars.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px">` +
+          (d.by_scenario || []).map(row => {
+            const pct = Math.max(8, Math.round((Number(row.total_usd || 0) / maxUsd) * 100));
+            const isF = row.verdict === 'confirmed';
+            return `
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong>${SCENARIO_LABELS[row.scenario_id] || row.scenario_id}</strong>
+                  <span style="font-weight:700;color:${isF ? 'var(--danger)' : 'var(--success)'}">${isF ? fmtMoney(row.total_usd) : row.case_count + ' cleared'}</span>
+                </div>
+                <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${isF ? pct : 35}%;background:${isF ? '#dc2626' : '#10b981'}"></div></div>
+                <div style="font-size:11px;color:var(--muted)">${row.case_count} case${row.case_count === 1 ? '' : 's'} · Avg risk ${row.avg_risk}/100</div>
+              </div>`;
+          }).join('') + `</div>`;
+      } catch (e) {
+        grid.innerHTML = `<div style="font-size:12px;color:var(--muted)">BigQuery preview unavailable.</div>`;
+      }
+    }
+
+    async function askBigQuery(presetQuestion) {
+      const input = document.getElementById('bq-question');
+      if (presetQuestion) input.value = presetQuestion;
+      const q = input.value.trim();
+      if (!q) return;
+      const out = document.getElementById('bq-ask-result');
+      out.innerHTML = `<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--primary);font-weight:600;padding:8px 0"><span class="spinner"></span> Gemini 4 Neon is generating &amp; running safe read-only BigQuery SQL...</div>`;
+      const r = await fetch('/api/analytics/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q })
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        out.innerHTML = `<div class="badge badge-fraud">${d.detail || 'Query error'}</div>`;
+        return;
+      }
+      const tableHtml = d.rows.length
+        ? `<div style="overflow-x:auto;margin-top:8px"><table><thead><tr>${d.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${d.rows.map(row => `<tr>${d.columns.map(c => `<td>${row[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+        : `<div style="font-size:12.5px;color:var(--muted);margin-top:8px">No matching rows found.</div>`;
+      out.innerHTML = `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px">
+          <div style="font-size:13px;font-weight:600;color:var(--navy)">${d.explanation}</div>
+          ${tableHtml}
+          <details style="margin-top:10px;font-size:12px"><summary style="cursor:pointer;color:var(--primary);font-weight:600">View Generated Read-Only BigQuery SQL</summary><pre class="raw-json">${d.sql}</pre></details>
+        </div>`;
+    }
+
+    async function resetDemo() {
+      await fetch('/api/reset', { method: 'POST' });
+      location.reload();
+    }
+
+    init();
+  </script>
+</body>
+</html>
