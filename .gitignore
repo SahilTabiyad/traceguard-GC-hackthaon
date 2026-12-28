@@ -3,5 +3,8 @@ __pycache__/
 .pytest_cache/
 .env
 *.key
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/traceguard/
 skills-lock.json
